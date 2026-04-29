@@ -1,32 +1,31 @@
 #ifndef LINESOLVER_H
 #define LINESOLVER_H
-#include <vector>
-#include <iostream>
 
-using namespace std;
+#include <vector>
+#include <cstddef>
 
 class nonolinesolver {
-private:
-	size_t length;
-	vector<size_t> *clue;
-	size_t partialSolid;
-	size_t partialDot;
-	size_t improvedSolid;
-	size_t improvedDot;
-	size_t improvedDotMask;
-	bool isDotCovered(size_t test);
-	bool isSolidAbutted (size_t test);
-	bool isSolidRevealed (size_t test);
-	bool isSolidMatch (size_t test);
-	size_t bitRepresentationOfBlock (size_t block_size, size_t position);
-	bool solve (size_t block, size_t position, size_t parents);
-	
 public:
-	nonolinesolver();
-	void printBitblock (size_t bitblock);
-	void printResult();
-	void solve(size_t l, size_t ps, size_t pd, vector<size_t> *c);
-	size_t getSolid();
-	size_t getDot();
+    void solve(std::size_t length, std::size_t knownSolid, std::size_t knownDot,
+               const std::vector<std::size_t> *clue);
+    std::size_t getSolid() const { return m_improvedSolid; }
+    std::size_t getDot() const { return m_improvedDotMask ^ m_improvedDot; }
+
+private:
+    bool isDotCovered(std::size_t test) const;
+    bool isSolidAbutted(std::size_t test) const;
+    bool isSolidRevealed(std::size_t test) const;
+    bool isSolidMatch(std::size_t test) const;
+    std::size_t bitRepresentationOfBlock(std::size_t blockSize, std::size_t position) const;
+    bool solveRecursive(std::size_t block, std::size_t position, std::size_t parents);
+
+    std::size_t m_length = 0;
+    const std::vector<std::size_t> *m_clue = nullptr;
+    std::size_t m_partialSolid = 0;
+    std::size_t m_partialDot = 0;
+    std::size_t m_improvedSolid = 0;
+    std::size_t m_improvedDot = 0;
+    std::size_t m_improvedDotMask = 0;
 };
-#endif
+
+#endif // LINESOLVER_H

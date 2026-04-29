@@ -9,7 +9,6 @@
 #include <QDialogButtonBox>
 #include <QComboBox>
 #include <QColor>
-#include "nonobutton.h"
 #include "defines.h"
 
 class settingsDialog : public QDialog
@@ -17,52 +16,40 @@ class settingsDialog : public QDialog
     Q_OBJECT
 
 public:
-    settingsDialog(QWidget *parent, int w, int h, qnono::paintValues pVals, int cm);
-    ~settingsDialog();
-    int width, height;
-    int sWidth();
-    int sHeight();
-    qnono::paintValues paintValues;
-    qnono::paintValues sPaintValues();
+    settingsDialog(QWidget *parent, int w, int h, nono::PaintValues pVals, int cm);
+    int sWidth() const;
+    int sHeight() const;
+    nono::PaintValues sPaintValues() const { return m_paintValues; }
     void setClickMode(int mode);
-    int getClickMode();
-
+    int getClickMode() const;
 
 private:
-    QHBoxLayout *sizeBoxLayout;
-    QHBoxLayout *clickModeLayout;
-    QVBoxLayout *dialogLayout;
-    QGridLayout *optionsGrid;
+    nono::PaintValues m_paintValues;
 
-    QLabel *heightLabel;
-    QSpinBox *widthBox;
-    QLabel *widthLabel;
-    QSpinBox *heightBox;
+    QLabel *m_heightLabel;
+    QSpinBox *m_widthBox;
+    QLabel *m_widthLabel;
+    QSpinBox *m_heightBox;
 
-    QLabel *colorSolidLabel;
-    nonobutton_base *colorSolidButton;
-    QLabel *colorBlankLabel;
-    nonobutton_base *colorBlankButton;
-    QLabel *colorUndecidedLabel;
-    nonobutton_base *colorUndecidedButton;
-    QLabel *colorHintSolidLabel;
-    nonobutton_base *colorHintSolidButton;
-    QLabel *colorHintBlankLabel;
-    nonobutton_base *colorHintBlankButton;
+    QPushButton *m_colorSolidButton;
+    QPushButton *m_colorBlankButton;
+    QPushButton *m_colorUndecidedButton;
+    QPushButton *m_colorHintSolidButton;
+    QPushButton *m_colorHintBlankButton;
 
-    QLabel *fieldSizeLabel;
-    QSpinBox *fieldSizeBox;
+    QLabel *m_fieldSizeLabel;
+    QSpinBox *m_fieldSizeBox;
 
-    QLabel *clickModeLabel;
-    QComboBox *clickModeCombo;
+    QLabel *m_clickModeLabel;
+    QComboBox *m_clickModeCombo;
 
-    QPushButton *resetButton;
+    QPushButton *m_resetButton;
 
-    QDialogButtonBox *buttonBox;
+    QDialogButtonBox *m_buttonBox;
 
     void paintColorButtons();
     void sizeColorButtons(int size);
-    QColor getColor(QColor pColor);
+    QColor getColor(const QColor &pColor);
 
 private slots:
     void setSolid();
@@ -70,7 +57,7 @@ private slots:
     void setUndecided();
     void setHintSolid();
     void setHintBlank();
-    void setFieldSize();;
+    void setFieldSize();
     void reset();
 };
 

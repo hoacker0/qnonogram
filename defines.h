@@ -3,45 +3,38 @@
 
 #include <QColor>
 
-namespace qnono {
+namespace nono {
 
-    // min max sizes
-    #define MIN_PUZZLE_SIZE 3
-    #define MAX_PUZZLE_SIZE 30
+constexpr int MIN_PUZZLE_SIZE = 3;
+constexpr int MAX_PUZZLE_SIZE = 30;
+constexpr int DEFAULT_PUZZLE_SIZE = 20;
+constexpr int DEFAULT_FIELD_SIZE = 20;
+constexpr double STATE_SELECT_FACTOR = 1.3;
 
-    // default sizes
-    #define DEFAULT_PUZZLE_SIZE 20
-    #define DEFAULT_FIELD_SIZE 20
-    #define STATE_SELECT_FACTOR 1.3
+constexpr int CLICK_MODE_LEFT_RIGHT = 0;
+constexpr int CLICK_MODE_LEFT_ONLY  = 1;
 
-    // click modes
-    #define CLICK_MODE_LEFT_RIGHT 0
-    #define CLICK_MODE_LEFT_ONLY 1
+constexpr int STATUS_UNDECIDED  = 2;
+constexpr int STATUS_BLANK      = 1;
+constexpr int STATUS_SOLID      = 0;
+constexpr int STATUS_HINT_BLANK = 11;
+constexpr int STATUS_HINT_SOLID = 10;
 
-    // default colors
-    #define DEFAULT_COLOR_SOLID "#323296"
-    #define DEFAULT_COLOR_BLANK "#D7D7D7"
-    #define DEFAULT_COLOR_UNDECIDED "#FFFFFF"
-    #define DEFAULT_COLOR_HINT_SOLID "#9696FF"
-    #define DEFAULT_COLOR_HINT_BLANK "#FF0000"
+static const QColor COLOR_SOLID       = QColor(50, 50, 150);
+static const QColor COLOR_BLANK       = QColor(215, 215, 215);
+static const QColor COLOR_UNDECIDED   = QColor(255, 255, 255);
+static const QColor COLOR_HINT_SOLID  = QColor(150, 150, 255);
+static const QColor COLOR_HINT_BLANK  = QColor(255, 0, 0);
 
-    // Color struct
-    struct paintValues {
-        QColor solid;
-        QColor blank;
-        QColor undecided;
-        QColor hint_solid;
-        QColor hint_blank;
-        int field_size;
-    };
+struct PaintValues {
+    QColor solid      = COLOR_SOLID;
+    QColor blank      = COLOR_BLANK;
+    QColor undecided  = COLOR_UNDECIDED;
+    QColor hintSolid  = COLOR_HINT_SOLID;
+    QColor hintBlank  = COLOR_HINT_BLANK;
+    int    fieldSize  = DEFAULT_FIELD_SIZE;
+};
 
-    // status
-    #define STATUS_UNDECIDED 2
-    #define STATUS_BLANK 1
-    #define STATUS_SOLID 0
-    #define STATUS_HINT_BLANK 11
-    #define STATUS_HINT_SOLID 10
-
-}
+} // namespace nono
 
 #endif // DEFINES_H

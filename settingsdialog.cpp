@@ -1,203 +1,199 @@
 #include "settingsdialog.h"
-#include "defines.h"
 #include <QColorDialog>
 
-settingsDialog::settingsDialog(QWidget *parent, int w, int h, qnono::paintValues pVals, int cm)
-    : QDialog(parent), width(w), height(h), paintValues(pVals)
+settingsDialog::settingsDialog(QWidget *parent, int w, int h, nono::PaintValues pVals, int cm)
+    : QDialog(parent), m_paintValues(pVals)
 {
-
     // Sizes
-    widthBox = new QSpinBox(this);
-    heightBox = new QSpinBox(this);
-    widthBox->setRange(MIN_PUZZLE_SIZE, MAX_PUZZLE_SIZE);
-    heightBox->setRange(MIN_PUZZLE_SIZE, MAX_PUZZLE_SIZE);
-    widthBox->setValue(width);
-    heightBox->setValue(height);
-    heightLabel = new QLabel(tr("Default Rows"), this);
-    widthLabel = new QLabel(tr("Columns"), this);
+    m_widthBox = new QSpinBox(this);
+    m_heightBox = new QSpinBox(this);
+    m_widthBox->setRange(nono::MIN_PUZZLE_SIZE, nono::MAX_PUZZLE_SIZE);
+    m_heightBox->setRange(nono::MIN_PUZZLE_SIZE, nono::MAX_PUZZLE_SIZE);
+    m_widthBox->setValue(w);
+    m_heightBox->setValue(h);
+    m_heightLabel = new QLabel(tr("Default Rows"), this);
+    m_widthLabel = new QLabel(tr("Columns"), this);
 
     QHBoxLayout *sizeBoxLayout = new QHBoxLayout;
-    sizeBoxLayout->addWidget(heightLabel);
-    sizeBoxLayout->addWidget(heightBox);
-    sizeBoxLayout->addWidget(widthLabel);
-    sizeBoxLayout->addWidget(widthBox);
+    sizeBoxLayout->addWidget(m_heightLabel);
+    sizeBoxLayout->addWidget(m_heightBox);
+    sizeBoxLayout->addWidget(m_widthLabel);
+    sizeBoxLayout->addWidget(m_widthBox);
 
     // Click mode
-    clickModeLabel = new QLabel(tr("Click mode"), this);
-    clickModeCombo = new QComboBox(this);
-    clickModeCombo->addItem(tr("left and right click"));
-    clickModeCombo->addItem(tr("left click or tap"));
-    clickModeCombo->setCurrentIndex(cm);
+    m_clickModeLabel = new QLabel(tr("Click mode"), this);
+    m_clickModeCombo = new QComboBox(this);
+    m_clickModeCombo->addItem(tr("left and right click"));
+    m_clickModeCombo->addItem(tr("left click or tap"));
+    m_clickModeCombo->setCurrentIndex(cm);
 
     QHBoxLayout *clickModeLayout = new QHBoxLayout;
-    clickModeLayout->addWidget(clickModeLabel);
-    clickModeLayout->addWidget(clickModeCombo);
+    clickModeLayout->addWidget(m_clickModeLabel);
+    clickModeLayout->addWidget(m_clickModeCombo);
 
     // Field size
-    fieldSizeBox = new QSpinBox(this);
-    fieldSizeBox->setRange(15, 40);
-    fieldSizeBox->setValue(paintValues.field_size);
-    fieldSizeLabel = new QLabel(tr("Puzzle field size: "), this);
-    connect(fieldSizeBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &settingsDialog::setFieldSize);
+    m_fieldSizeBox = new QSpinBox(this);
+    m_fieldSizeBox->setRange(15, 40);
+    m_fieldSizeBox->setValue(m_paintValues.fieldSize);
+    m_fieldSizeLabel = new QLabel(tr("Puzzle field size: "), this);
+    connect(m_fieldSizeBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &settingsDialog::setFieldSize);
 
-    // Colors and DOT-Markers
-    colorSolidLabel = new QLabel(tr("\"Solid\" color"), this);
-    colorSolidButton = new nonobutton_base(this);
-    QPushButton::connect(colorSolidButton, &QPushButton::released, this, &settingsDialog::setSolid);
+    // Color buttons
+    m_colorSolidButton = new QPushButton(this);
+    connect(m_colorSolidButton, &QPushButton::released, this, &settingsDialog::setSolid);
 
-    colorBlankLabel = new QLabel(tr("\"Blank\" mark color"), this);
-    colorBlankButton = new nonobutton_base(this);
-    QPushButton::connect(colorBlankButton, &QPushButton::released, this, &settingsDialog::setBlank);
+    m_colorBlankButton = new QPushButton(this);
+    connect(m_colorBlankButton, &QPushButton::released, this, &settingsDialog::setBlank);
 
-    colorUndecidedLabel = new QLabel(tr("Undecided field color"), this);
-    colorUndecidedButton = new nonobutton_base(this);
-    QPushButton::connect(colorUndecidedButton, &QPushButton::released, this, &settingsDialog::setUndecided);
+    m_colorUndecidedButton = new QPushButton(this);
+    connect(m_colorUndecidedButton, &QPushButton::released, this, &settingsDialog::setUndecided);
 
-    colorHintSolidLabel = new QLabel(tr("Hint \"Solid\" color"), this);
-    colorHintSolidButton = new nonobutton_base(this);
-    QPushButton::connect(colorHintSolidButton, &QPushButton::released, this, &settingsDialog::setHintSolid);
+    m_colorHintSolidButton = new QPushButton(this);
+    connect(m_colorHintSolidButton, &QPushButton::released, this, &settingsDialog::setHintSolid);
 
-    colorHintBlankLabel = new QLabel(tr("Hint \"Blank\" color"), this);
-    colorHintBlankButton = new nonobutton_base(this);
-    QPushButton::connect(colorHintBlankButton, &QPushButton::released, this, &settingsDialog::setHintBlank);
+    m_colorHintBlankButton = new QPushButton(this);
+    connect(m_colorHintBlankButton, &QPushButton::released, this, &settingsDialog::setHintBlank);
 
-    sizeColorButtons(pVals.field_size);
+    sizeColorButtons(m_paintValues.fieldSize);
     paintColorButtons();
 
     int row = 0;
     QGridLayout *optionsGrid = new QGridLayout;
-    optionsGrid->addWidget(fieldSizeLabel,row,0,1,1);
-    optionsGrid->addWidget(fieldSizeBox,row++,1,1,1);
-    optionsGrid->addWidget(colorSolidLabel,row,0,1,1);
-    optionsGrid->addWidget(colorSolidButton,row++,1,1,1);
-    optionsGrid->addWidget(colorBlankLabel,row,0,1,1);
-    optionsGrid->addWidget(colorBlankButton,row++,1,1,1);
-    optionsGrid->addWidget(colorUndecidedLabel,row,0,1,1);
-    optionsGrid->addWidget(colorUndecidedButton,row++,1,1,1);
-    optionsGrid->addWidget(colorHintSolidLabel,row,0,1,1);
-    optionsGrid->addWidget(colorHintSolidButton,row++,1,1,1);
-    optionsGrid->addWidget(colorHintBlankLabel,row,0,1,1);
-    optionsGrid->addWidget(colorHintBlankButton,row++,1,1,1);
+    optionsGrid->addWidget(m_fieldSizeLabel, row, 0, 1, 1);
+    optionsGrid->addWidget(m_fieldSizeBox, row++, 1, 1, 1);
+    optionsGrid->addWidget(new QLabel(tr("\"Solid\" color"), this), row, 0, 1, 1);
+    optionsGrid->addWidget(m_colorSolidButton, row++, 1, 1, 1);
+    optionsGrid->addWidget(new QLabel(tr("\"Blank\" mark color"), this), row, 0, 1, 1);
+    optionsGrid->addWidget(m_colorBlankButton, row++, 1, 1, 1);
+    optionsGrid->addWidget(new QLabel(tr("Undecided field color"), this), row, 0, 1, 1);
+    optionsGrid->addWidget(m_colorUndecidedButton, row++, 1, 1, 1);
+    optionsGrid->addWidget(new QLabel(tr("Hint \"Solid\" color"), this), row, 0, 1, 1);
+    optionsGrid->addWidget(m_colorHintSolidButton, row++, 1, 1, 1);
+    optionsGrid->addWidget(new QLabel(tr("Hint \"Blank\" color"), this), row, 0, 1, 1);
+    optionsGrid->addWidget(m_colorHintBlankButton, row++, 1, 1, 1);
 
     // Reset button
-    resetButton = new QPushButton(tr("Reset to defaults"),this);
-    connect(resetButton, &QPushButton::released, this, &settingsDialog::reset);
+    m_resetButton = new QPushButton(tr("Reset to defaults"), this);
+    connect(m_resetButton, &QPushButton::released, this, &settingsDialog::reset);
 
     // Buttonbox
-    buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    connect(buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
-    connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    m_buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(m_buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    connect(m_buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     // Assemble layout
     QVBoxLayout *dialogLayout = new QVBoxLayout;
     dialogLayout->addLayout(sizeBoxLayout);
     dialogLayout->addLayout(optionsGrid);
     dialogLayout->addLayout(clickModeLayout);
-    dialogLayout->addWidget(resetButton);
-    dialogLayout->addWidget(buttonBox);
+    dialogLayout->addWidget(m_resetButton);
+    dialogLayout->addWidget(m_buttonBox);
 
     setLayout(dialogLayout);
-
     setWindowTitle(tr("Settings"));
-}
-
-settingsDialog::~settingsDialog()
-{
 }
 
 void settingsDialog::sizeColorButtons(int size)
 {
-    colorSolidButton->setSize(size);
-    colorBlankButton->setSize(size);
-    colorUndecidedButton->setSize(size);
-    colorHintSolidButton->setSize(size);
-    colorHintBlankButton->setSize(size);
-
+    m_colorSolidButton->setMinimumSize(size, size);
+    m_colorSolidButton->setMaximumSize(size, size);
+    m_colorBlankButton->setMinimumSize(size, size);
+    m_colorBlankButton->setMaximumSize(size, size);
+    m_colorUndecidedButton->setMinimumSize(size, size);
+    m_colorUndecidedButton->setMaximumSize(size, size);
+    m_colorHintSolidButton->setMinimumSize(size, size);
+    m_colorHintSolidButton->setMaximumSize(size, size);
+    m_colorHintBlankButton->setMinimumSize(size, size);
+    m_colorHintBlankButton->setMaximumSize(size, size);
 }
 
 void settingsDialog::paintColorButtons()
 {
-    colorSolidButton->paint(paintValues.solid);
-    colorBlankButton->paint(paintValues.blank, "X");
-    colorUndecidedButton->paint(paintValues.undecided);
-    colorHintSolidButton->paint(paintValues.hint_solid);
-    colorHintBlankButton->paint(paintValues.hint_blank);
-
+    m_colorSolidButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.solid.red()).arg(m_paintValues.solid.green()).arg(m_paintValues.solid.blue()));
+    m_colorBlankButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3);")
+        .arg(m_paintValues.blank.red()).arg(m_paintValues.blank.green()).arg(m_paintValues.blank.blue()));
+    m_colorBlankButton->setText("X");
+    m_colorUndecidedButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.undecided.red()).arg(m_paintValues.undecided.green()).arg(m_paintValues.undecided.blue()));
+    m_colorHintSolidButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.hintSolid.red()).arg(m_paintValues.hintSolid.green()).arg(m_paintValues.hintSolid.blue()));
+    m_colorHintBlankButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.hintBlank.red()).arg(m_paintValues.hintBlank.green()).arg(m_paintValues.hintBlank.blue()));
 }
 
-QColor settingsDialog::getColor(QColor pColor)
+QColor settingsDialog::getColor(const QColor &pColor)
 {
-    QColor color = QColorDialog::getColor(pColor, this );
-    if (color.isValid())
-    {
-        return color;
-    }
-    return pColor;
+    QColor color = QColorDialog::getColor(pColor, this);
+    return color.isValid() ? color : pColor;
 }
 
 void settingsDialog::setSolid()
 {
-    paintValues.solid = getColor(paintValues.solid);
-    colorSolidButton->paint(paintValues.solid);
+    m_paintValues.solid = getColor(m_paintValues.solid);
+    m_colorSolidButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.solid.red()).arg(m_paintValues.solid.green()).arg(m_paintValues.solid.blue()));
 }
 
 void settingsDialog::setBlank()
 {
-    paintValues.blank = getColor(paintValues.blank);
-    colorBlankButton->paint(paintValues.blank);
+    m_paintValues.blank = getColor(m_paintValues.blank);
+    m_colorBlankButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.blank.red()).arg(m_paintValues.blank.green()).arg(m_paintValues.blank.blue()));
 }
 
 void settingsDialog::setUndecided()
 {
-    paintValues.undecided = getColor(paintValues.undecided);
-    colorUndecidedButton->paint(paintValues.undecided);
+    m_paintValues.undecided = getColor(m_paintValues.undecided);
+    m_colorUndecidedButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.undecided.red()).arg(m_paintValues.undecided.green()).arg(m_paintValues.undecided.blue()));
 }
 
 void settingsDialog::setHintSolid()
 {
-    paintValues.hint_solid = getColor(paintValues.hint_solid);
-    colorHintSolidButton->paint(paintValues.hint_solid);
+    m_paintValues.hintSolid = getColor(m_paintValues.hintSolid);
+    m_colorHintSolidButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.hintSolid.red()).arg(m_paintValues.hintSolid.green()).arg(m_paintValues.hintSolid.blue()));
 }
 
 void settingsDialog::setHintBlank()
 {
-    paintValues.hint_blank = getColor(paintValues.hint_blank);
-    colorHintSolidButton->paint(paintValues.hint_blank);
+    m_paintValues.hintBlank = getColor(m_paintValues.hintBlank);
+    m_colorHintBlankButton->setStyleSheet(QString("background-color: rgb(%1,%2,%3)")
+        .arg(m_paintValues.hintBlank.red()).arg(m_paintValues.hintBlank.green()).arg(m_paintValues.hintBlank.blue()));
 }
 
 void settingsDialog::setFieldSize()
 {
-    paintValues.field_size = fieldSizeBox->value();
-    sizeColorButtons(paintValues.field_size);
+    m_paintValues.fieldSize = m_fieldSizeBox->value();
+    sizeColorButtons(m_paintValues.fieldSize);
 }
 
 void settingsDialog::setClickMode(int cm)
 {
-    clickModeCombo->setCurrentIndex(cm);
+    m_clickModeCombo->setCurrentIndex(cm);
 }
 
-int settingsDialog::getClickMode()
+int settingsDialog::getClickMode() const
 {
-    return clickModeCombo->currentIndex();
+    return m_clickModeCombo->currentIndex();
 }
-
 
 void settingsDialog::reset()
 {
-    widthBox->setValue(DEFAULT_PUZZLE_SIZE);
-    heightBox->setValue(DEFAULT_PUZZLE_SIZE);
+    m_widthBox->setValue(nono::DEFAULT_PUZZLE_SIZE);
+    m_heightBox->setValue(nono::DEFAULT_PUZZLE_SIZE);
 
-    paintValues.solid = DEFAULT_COLOR_SOLID;
-    paintValues.blank = DEFAULT_COLOR_BLANK;
-    paintValues.undecided = DEFAULT_COLOR_UNDECIDED;
-    paintValues.hint_solid = DEFAULT_COLOR_HINT_SOLID;
-    paintValues.hint_blank = DEFAULT_COLOR_HINT_BLANK;
+    m_paintValues.solid = nono::COLOR_SOLID;
+    m_paintValues.blank = nono::COLOR_BLANK;
+    m_paintValues.undecided = nono::COLOR_UNDECIDED;
+    m_paintValues.hintSolid = nono::COLOR_HINT_SOLID;
+    m_paintValues.hintBlank = nono::COLOR_HINT_BLANK;
 
-    fieldSizeBox->setValue(DEFAULT_FIELD_SIZE);
+    m_fieldSizeBox->setValue(nono::DEFAULT_FIELD_SIZE);
 
     paintColorButtons();
 }
 
-int settingsDialog::sWidth() { return widthBox->value(); }
-int settingsDialog::sHeight() { return heightBox->value(); }
-qnono::paintValues settingsDialog::sPaintValues() {return paintValues; }
+int settingsDialog::sWidth() const { return m_widthBox->value(); }
+int settingsDialog::sHeight() const { return m_heightBox->value(); }

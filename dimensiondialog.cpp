@@ -1,42 +1,31 @@
 #include "dimensiondialog.h"
-#include "defines.h"
 
-dimensionDialog::dimensionDialog(QWidget *parent, int *w, int *h) : QDialog(parent), width(w), height(h)
+DimensionDialog::DimensionDialog(QWidget *parent, int w, int h)
+    : QDialog(parent)
 {
+    m_widthBox = new QSpinBox(this);
+    m_heightBox = new QSpinBox(this);
+    m_widthBox->setRange(nono::MIN_PUZZLE_SIZE, nono::MAX_PUZZLE_SIZE);
+    m_heightBox->setRange(nono::MIN_PUZZLE_SIZE, nono::MAX_PUZZLE_SIZE);
+    m_widthBox->setValue(w);
+    m_heightBox->setValue(h);
 
-    widthBox = new QSpinBox(this);
-    heightBox = new QSpinBox(this);
-    widthBox->setRange(MIN_PUZZLE_SIZE, MAX_PUZZLE_SIZE);
-    heightBox->setRange(MIN_PUZZLE_SIZE, MAX_PUZZLE_SIZE);
-    widthBox->setValue(*width);
-    heightBox->setValue(*height);
-    heightLabel = new QLabel(tr("Rows"), this);
-    widthLabel = new QLabel(tr("Columns"), this);
+    auto *heightLabel = new QLabel(tr("Rows"), this);
+    auto *widthLabel = new QLabel(tr("Columns"), this);
 
-    QHBoxLayout *sizeBoxLayout = new QHBoxLayout;
+    auto *sizeBoxLayout = new QHBoxLayout;
     sizeBoxLayout->addWidget(heightLabel);
-    sizeBoxLayout->addWidget(heightBox);
+    sizeBoxLayout->addWidget(m_heightBox);
     sizeBoxLayout->addWidget(widthLabel);
-    sizeBoxLayout->addWidget(widthBox);
+    sizeBoxLayout->addWidget(m_widthBox);
 
-    buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok);
+    auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok);
     connect(buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
 
-    QVBoxLayout *dialogLayout = new QVBoxLayout;
+    auto *dialogLayout = new QVBoxLayout;
     dialogLayout->addLayout(sizeBoxLayout);
     dialogLayout->addWidget(buttonBox);
 
     setLayout(dialogLayout);
-
     setWindowTitle(tr("Puzzle dimensions"));
-}
-
-int dimensionDialog::pWidth()
-{
-    return widthBox->value();
-}
-
-int dimensionDialog::pHeight()
-{
-    return heightBox->value();
 }

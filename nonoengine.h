@@ -1,26 +1,31 @@
-#ifndef NONOGRAM_H
-#define NONOGRAM_H
-#include <ctime> 
-#include <cstdlib>
-#include "nonosolver.h"
+#ifndef NONOENGINE_H
+#define NONOENGINE_H
+
+#include <vector>
+#include <cstddef>
 
 class nonoengine {
- private:
-	size_t width, height;
-	int solids, dots;
-	size_t *field;
-	vector<size_t> **xAxis;
-	vector<size_t> **yAxis;
-	void generateField();
-	void generatePuzzle();
-	double probability(int above, int left);
+public:
+    nonoengine(int w, int h);
 
- public:
-	nonoengine(int w, int h);
-	~nonoengine();
-	void print();
-	vector<size_t>** getXAxis();
-	vector<size_t>** getYAxis();
-	size_t* getField();
+    const std::vector<std::vector<std::size_t>> &xAxis() const { return m_xAxis; }
+    const std::vector<std::vector<std::size_t>> &yAxis() const { return m_yAxis; }
+    const std::vector<std::size_t> &field() const { return m_field; }
+
+    void print() const;
+
+private:
+    void generateField();
+    void generatePuzzle();
+    double probability(int above, int left) const;
+
+    int m_width = 0;
+    int m_height = 0;
+    int m_solids = 0;
+    int m_dots = 0;
+    std::vector<std::size_t> m_field;
+    std::vector<std::vector<std::size_t>> m_xAxis;
+    std::vector<std::vector<std::size_t>> m_yAxis;
 };
-#endif
+
+#endif // NONOENGINE_H

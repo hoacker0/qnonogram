@@ -4,65 +4,59 @@
 #include <QMainWindow>
 #include <QMenuBar>
 #include <QLayout>
-#include <QLabel>
-#include <QSpinBox>
 #include <QPushButton>
-#include "nonobutton.h"
-#include "nonogame.h"
 
+#include "gamecontroller.h"
+#include "defines.h"
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
-    ~MainWindow();
-    void keyPressEvent(QKeyEvent *event);
+    explicit MainWindow(QWidget *parent = nullptr);
+    void keyPressEvent(QKeyEvent *event) override;
 
 private:
-    QWidget *nonowidget;
+    QMenu *m_gameMenu;
+    QMenu *m_helpMenu;
+    QAction *m_newAction;
+    QAction *m_restartAction;
+    QAction *m_settingsAction;
+    QAction *m_quitAction;
+    QAction *m_helpAction;
+    QAction *m_aboutAction;
 
-    QMenuBar *menu;
-    QMenu *gameMenu;
-    QMenu *helpMenu;
-    QAction *newAction;
-    QAction *restartAction;
-    QAction *settingsAction;
-    QAction *quitAction;
-    QAction *helpAction;
-    QAction *aboutAction;
+    QVBoxLayout *m_mainLayout;
+    QHBoxLayout *m_top;
+    QPushButton *m_undoButton;
+    QPushButton *m_redoButton;
+    QPushButton *m_toggleSolutionButton;
 
-    QVBoxLayout *mainLayout;
-    QHBoxLayout *top;
-    QPushButton *undoButton;
-    QPushButton *redoButton;
-    QPushButton *toggleSolutionButton;
+    QPushButton *m_paintSolid;
+    QPushButton *m_paintEmpty;
+    QPushButton *m_paintUndecided;
 
-    nonobutton_base *paintSolid;
-    nonobutton_base *paintEmpty;
-    nonobutton_base *paintUndecided;
+    GameController *m_controller;
+    int m_gameWidth = nono::DEFAULT_PUZZLE_SIZE;
+    int m_gameHeight = nono::DEFAULT_PUZZLE_SIZE;
+    int m_defaultWidth = nono::DEFAULT_PUZZLE_SIZE;
+    int m_defaultHeight = nono::DEFAULT_PUZZLE_SIZE;
+    int m_clickMode = nono::CLICK_MODE_LEFT_RIGHT;
+    bool m_solutionShown = false;
 
-    nonogame *game;
-    int gameWidth, gameHeight;
-    int defaultWidth, defaultHeight;
-    int clickMode;
-
-    qnono::paintValues paintValues;
-
-    bool solutionShown;
+    nono::PaintValues m_paintValues;
 
     void showStateSelectors(bool show);
     void createMenu();
     void createLayout();
     void loadSettings();
     void saveSettings();
-
+    void fitWindowToGrid();
 
 private slots:
     void solved();
-    void setUndo(bool status);
-    void setRedo(bool status);
+    void updateUndoRedo(bool canUndo, bool canRedo);
     void undo();
     void redo();
     void toggleSolution();
@@ -75,6 +69,6 @@ private slots:
     void setClickSolid();
     void setClickEmpty();
     void setClickUndecided();
-
 };
+
 #endif // MAINWINDOW_H

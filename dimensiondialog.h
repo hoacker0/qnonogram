@@ -7,25 +7,20 @@
 #include <QHBoxLayout>
 #include <QDialogButtonBox>
 
-class dimensionDialog : public QDialog        
+#include "defines.h"
+
+class DimensionDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    //dimensionDialog(QWidget *parent);
-    dimensionDialog(QWidget *parent, int *w, int *h);
-    int *width, *height;
-    int pWidth();
-    int pHeight();
+    explicit DimensionDialog(QWidget *parent, int w, int h);
+    int pWidth() const { return m_widthBox->value(); }
+    int pHeight() const { return m_heightBox->value(); }
 
 private:
-    QHBoxLayout *sizeBoxLayout;
-    QVBoxLayout *dialogLayout;
-    QLabel *heightLabel;
-    QSpinBox *widthBox;
-    QLabel *widthLabel;
-    QSpinBox *heightBox;
-    QDialogButtonBox *buttonBox;
+    QSpinBox *m_widthBox;
+    QSpinBox *m_heightBox;
 };
 
 #endif // DIMENSIONDIALOG_H
