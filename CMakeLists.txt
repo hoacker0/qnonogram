@@ -47,3 +47,5 @@ target_link_libraries(qnonogram PRIVATE
 )
 
 target_compile_options(qnonogram PRIVATE -Wall -Wextra)
+
+install(TARGETS qnonogram DESTINATION bin)
