@@ -4,7 +4,7 @@ solve them. Please see https://en.wikipedia.org/wiki/Nonogram for more info on n
 qnonogram was initally forked from Nonogram-qt (https://github.com/dsuni/nonogram-qt).
 
 DEPENDENCIES:
-qnonogram requires Qt5 to work.
+qnonogram is based on Qt6.
 
 LICENSE:
 qnonogram and all its components is distributed under the GNU GPL v3 (or later). Please see the file
