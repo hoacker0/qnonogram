@@ -16,7 +16,10 @@ class GameController : public QObject
 public:
     explicit GameController(QWidget *parent = nullptr);
 
-    void newGame(int width, int height, const std::vector<std::size_t> &solution);
+    void newGame(int width, int height,
+                 const std::vector<std::size_t> &solution,
+                 const std::vector<std::vector<std::size_t>> &xClues,
+                 const std::vector<std::vector<std::size_t>> &yClues);
     void setClickMode(int mode) { m_clickMode = mode; }
     void setClickStatus(int status) { m_currentStatus = status; }
     void setPaintValues(const nono::PaintValues &colors);

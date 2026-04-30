@@ -37,6 +37,9 @@ public:
     explicit PuzzleView(QWidget *parent = nullptr);
 
     void initialize(int width, int height, int fieldSize);
+    void initializeWithClues(int width, int height, int fieldSize,
+                             const std::vector<std::vector<std::size_t>> &xClues,
+                             const std::vector<std::vector<std::size_t>> &yClues);
     void paintCell(int position, int state, bool marked = false);
     void setXClue(int index, const std::vector<std::size_t> &clue);
     void setXClueBold(int index, bool bold);
@@ -44,7 +47,10 @@ public:
     void setYClueBold(int index, bool bold);
     void setPaintValues(const nono::PaintValues &colors) { m_colors = colors; }
     void repaintAll(const std::vector<int> &status);
+    int yClueWidth() const { return m_yClueWidth; }
+    int xClueHeight() const;
     QSize sizeHint() const override;
+    QSize minimumSizeHint() const override;
 
 signals:
     void cellClicked(int position, int button);

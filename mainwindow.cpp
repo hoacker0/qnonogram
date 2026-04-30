@@ -176,9 +176,12 @@ void MainWindow::fitWindowToGrid()
     int fieldSize = m_paintValues.fieldSize;
 
     QFontMetrics fm(font());
-    int yClueW = fm.horizontalAdvance("99  ") + 8;
-    int gridW = yClueW + m_gameWidth * fieldSize + spacerCols * 2 + 20;
-    int gridH = m_gameHeight * fieldSize + spacerRows * 2 + 60;
+    int yClueW = m_controller->view()->yClueWidth();
+    if (yClueW < 10) yClueW = fm.horizontalAdvance("25 25") + 14;
+    int xClueH = m_controller->view()->xClueHeight();
+    if (xClueH < 10) xClueH = fm.lineSpacing() * 12 + 20;
+    int gridW = yClueW + m_gameWidth * fieldSize + spacerCols * 2 + 16;
+    int gridH = xClueH + m_gameHeight * fieldSize + spacerRows * 2 + 16;
 
     m_controller->view()->setMinimumSize(gridW, gridH);
 
@@ -279,15 +282,8 @@ void MainWindow::newGame()
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
     nonoengine engine(m_gameWidth, m_gameHeight);
-    m_controller->newGame(m_gameWidth, m_gameHeight, engine.field());
-
-    auto *view = m_controller->view();
-    const auto &xAxis = engine.xAxis();
-    const auto &yAxis = engine.yAxis();
-    for (int i = 0; i < m_gameWidth; ++i)
-        view->setXClue(i, xAxis[i]);
-    for (int i = 0; i < m_gameHeight; ++i)
-        view->setYClue(i, yAxis[i]);
+    m_controller->newGame(m_gameWidth, m_gameHeight, engine.field(),
+                          engine.xAxis(), engine.yAxis());
 
     QApplication::restoreOverrideCursor();
 

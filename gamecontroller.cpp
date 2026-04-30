@@ -21,7 +21,10 @@ GameController::GameController(QWidget *parent)
     connect(m_view, &PuzzleView::cellReleased, this, &GameController::onCellReleased);
 }
 
-void GameController::newGame(int width, int height, const std::vector<std::size_t> &solution)
+void GameController::newGame(int width, int height,
+                             const std::vector<std::size_t> &solution,
+                             const std::vector<std::vector<std::size_t>> &xClues,
+                             const std::vector<std::vector<std::size_t>> &yClues)
 {
     m_width = width;
     m_height = height;
@@ -32,7 +35,7 @@ void GameController::newGame(int width, int height, const std::vector<std::size_
     m_running = true;
 
     m_model->initialize(width, height, solution);
-    m_view->initialize(width, height, m_colors.fieldSize);
+    m_view->initializeWithClues(width, height, m_colors.fieldSize, xClues, yClues);
 
     // Paint all cells as undecided
     for (int i = 0; i < width * height; ++i)
